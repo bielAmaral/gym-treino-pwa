@@ -19,8 +19,6 @@ import {
   showDietHistory,
   showDietMain,
 } from "./diet.js";
-import { initCoachUi, refreshCoachOnShow } from "./coach.js";
-
 /** Treino PWA — planilha local, offline neste aparelho. */
 const STORAGE = "gym-treino-pwa-v1";
 
@@ -1461,27 +1459,15 @@ function showHistory() {
   document.getElementById("history-view").hidden = false;
 }
 
-/** @type {"workout" | "diet" | "coach"} */
+/** @type {"workout" | "diet"} */
 let activeTab = "workout";
-
-function getCoachSnapshot() {
-  const exercises = (state.session.exercises || []).map((ex) => ({
-    name: ex.name,
-    doneSummary: isExerciseFullyDone(ex) ? "marcado concluído" : "",
-  }));
-  return {
-    dayKey: state.session.dayKey,
-    presetId: state.session.sourcePresetId,
-    exercises,
-  };
-}
 
 function updateHeaderForTab() {
   const title = document.getElementById("app-section-title");
   const dateWorkout = document.getElementById("date-label");
   const dateDiet = document.getElementById("diet-date-label");
   const histBtn = document.getElementById("btn-history");
-  const titles = { workout: "Treino", diet: "Dieta", coach: "Coach" };
+  const titles = { workout: "Treino", diet: "Dieta" };
   if (title) {
     title.textContent = titles[activeTab] || "Treino";
   }
@@ -1492,7 +1478,7 @@ function updateHeaderForTab() {
     dateDiet.hidden = activeTab !== "diet";
   }
   if (histBtn) {
-    histBtn.hidden = activeTab === "coach";
+    histBtn.hidden = false;
     histBtn.setAttribute(
       "aria-label",
       activeTab === "workout" ? "Abrir histórico de treinos concluídos" : "Abrir histórico da dieta"
@@ -1504,18 +1490,13 @@ function setActiveTab(tab) {
   activeTab = tab;
   const workoutPanel = document.getElementById("workout-panel");
   const dietPanel = document.getElementById("diet-panel");
-  const coachPanel = document.getElementById("coach-panel");
   const tabWorkout = document.getElementById("tab-workout");
   const tabDiet = document.getElementById("tab-diet");
-  const tabCoach = document.getElementById("tab-coach");
   if (workoutPanel) {
     workoutPanel.hidden = tab !== "workout";
   }
   if (dietPanel) {
     dietPanel.hidden = tab !== "diet";
-  }
-  if (coachPanel) {
-    coachPanel.hidden = tab !== "coach";
   }
   if (tabWorkout) {
     tabWorkout.classList.toggle("tab-bar__btn--active", tab === "workout");
@@ -1525,33 +1506,22 @@ function setActiveTab(tab) {
     tabDiet.classList.toggle("tab-bar__btn--active", tab === "diet");
     tabDiet.setAttribute("aria-current", tab === "diet" ? "page" : "false");
   }
-  if (tabCoach) {
-    tabCoach.classList.toggle("tab-bar__btn--active", tab === "coach");
-    tabCoach.setAttribute("aria-current", tab === "coach" ? "page" : "false");
-  }
   updateHeaderForTab();
   if (tab === "workout") {
     showMain();
     render();
-  } else if (tab === "diet") {
+  } else {
     showDietMain();
     refreshDietOnShow();
-  } else {
-    refreshCoachOnShow();
-    document.getElementById("coach-input")?.focus();
   }
 }
 
 function initAppTabs() {
   document.getElementById("tab-workout")?.addEventListener("click", () => setActiveTab("workout"));
   document.getElementById("tab-diet")?.addEventListener("click", () => setActiveTab("diet"));
-  document.getElementById("tab-coach")?.addEventListener("click", () => setActiveTab("coach"));
 }
 
 function openHistoryForActiveTab() {
-  if (activeTab === "coach") {
-    return;
-  }
   if (activeTab === "diet") {
     if (isDietHistoryVisible()) {
       showDietMain();
@@ -1879,11 +1849,6 @@ function bootstrap() {
   registerSw();
   initPresets();
   initDietUi({ showToast });
-  initCoachUi({
-    showToast,
-    getSnapshot: getCoachSnapshot,
-    confirm: openConfirm,
-  });
   initAppTabs();
   render();
 }
