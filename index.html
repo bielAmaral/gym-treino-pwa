@@ -172,6 +172,55 @@
         </div>
       </div>
 
+      <div id="coach-panel" hidden>
+        <main id="coach-main-view" class="main-view coach-main-view" aria-label="Coach — substituições e dúvidas">
+          <div class="main-scroll">
+          <section class="card coach-card" aria-labelledby="coach-title">
+            <div class="card__head">
+              <span class="card__kicker">IA</span>
+              <h2 class="card__title" id="coach-title">Coach</h2>
+              <p class="card__desc">
+                Substituições, joelho, ordem dos exercícios e refeições do plano. Usa a ficha que está no app.
+              </p>
+            </div>
+            <div id="coach-messages" class="coach-messages" role="list" aria-live="polite"></div>
+            <div id="coach-chips" class="coach-chips" aria-label="Sugestões rápidas"></div>
+            <form id="coach-form" class="coach-form">
+              <label class="sr-only" for="coach-input">Sua pergunta</label>
+              <textarea
+                id="coach-input"
+                class="coach-input"
+                rows="2"
+                maxlength="2000"
+                placeholder="Ex.: Máquina de remada ocupada — o que faço?"
+                enterkeyhint="send"
+              ></textarea>
+              <div class="coach-form__actions">
+                <button type="button" class="btn btn--ghost-warn btn--sm" id="coach-clear">Limpar</button>
+                <button type="submit" class="btn btn--primary" id="coach-send">Enviar</button>
+              </div>
+            </form>
+            <details class="coach-advanced">
+              <summary>Servidor (avançado)</summary>
+              <p class="coach-advanced__hint">
+                Padrão: Netlify Function. Defina <code>COACH_API_KEY</code> no painel Netlify após o deploy.
+              </p>
+              <label class="coach-advanced__label" for="coach-endpoint">URL do endpoint</label>
+              <input
+                id="coach-endpoint"
+                class="coach-endpoint"
+                type="url"
+                inputmode="url"
+                autocapitalize="off"
+                spellcheck="false"
+                placeholder="/.netlify/functions/coach"
+              />
+            </details>
+          </section>
+          </div>
+        </main>
+      </div>
+
     </div>
 
       <nav class="tab-bar" aria-label="Seções do app">
@@ -182,6 +231,10 @@
         <button type="button" class="tab-bar__btn" id="tab-diet">
           <span class="tab-bar__ico" aria-hidden="true">🥗</span>
           <span class="tab-bar__label">Dieta</span>
+        </button>
+        <button type="button" class="tab-bar__btn" id="tab-coach">
+          <span class="tab-bar__ico" aria-hidden="true">💬</span>
+          <span class="tab-bar__label">Coach</span>
         </button>
       </nav>
     </div>

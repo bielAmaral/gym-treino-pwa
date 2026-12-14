@@ -1,9 +1,11 @@
-const CACHE = "treino-pwa-v71";
+const CACHE = "treino-pwa-v72";
 const ASSETS = [
   "./",
   "./index.html",
   "./styles.css",
   "./app.js",
+  "./coach.js",
+  "./coach-context.js",
   "./diet.js",
   "./diet-presets.js",
   "./presets.js",
@@ -38,6 +40,7 @@ self.addEventListener("fetch", (event) => {
   if (event.request.method !== "GET") return;
 
   const url = new URL(event.request.url);
+  if (url.pathname.includes("/.netlify/functions/")) return;
   const isAppAsset =
     url.pathname.endsWith(".js") ||
     url.pathname.endsWith(".css") ||
