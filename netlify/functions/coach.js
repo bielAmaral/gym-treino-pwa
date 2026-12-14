@@ -1,6 +1,6 @@
 /**
- * Proxy do coach — chave da API só no servidor (Netlify env).
- * Env: COACH_API_KEY ou XAI_API_KEY; opcional COACH_API_URL, COACH_MODEL.
+ * Proxy do coach (CommonJS — máxima compatibilidade Netlify Functions).
+ * @see netlify/functions/coach.mjs (legado; este arquivo é o canônico no deploy)
  */
 const DEFAULT_URL = "https://api.x.ai/v1/chat/completions";
 const DEFAULT_MODEL = "grok-4-1-fast-non-reasoning";
@@ -16,7 +16,7 @@ function json(statusCode, body) {
   };
 }
 
-export async function handler(event) {
+exports.handler = async function coachHandler(event) {
   if (event.httpMethod === "OPTIONS") {
     return {
       statusCode: 204,
@@ -33,10 +33,11 @@ export async function handler(event) {
     return json(405, { error: "Use POST" });
   }
 
-  const apiKey = process.env.COACH_API_KEY || process.env.XAI_API_KEY || process.env.OPENAI_API_KEY;
+  const apiKey =
+    process.env.COACH_API_KEY || process.env.XAI_API_KEY || process.env.OPENAI_API_KEY;
   if (!apiKey) {
     return json(503, {
-      error: "COACH_API_KEY não configurada no Netlify (Site settings → Environment variables).",
+      error: "COACH_API_KEY não configurada (Netlify → Environment variables → Production).",
     });
   }
 
@@ -82,7 +83,7 @@ export async function handler(event) {
     if (!upstream.ok) {
       const errMsg =
         data.error?.message || data.error || `Upstream HTTP ${upstream.status}`;
-      return json(upstream.status >= 500 ? 502 : 400, { error: errMsg });
+      return json(upstream.status >= 500 ? 502 : 400, { error: String(errMsg) });
     }
 
     const reply =
@@ -99,4 +100,4 @@ export async function handler(event) {
       error: e instanceof Error ? e.message : "Falha ao contactar o modelo",
     });
   }
-}
+};

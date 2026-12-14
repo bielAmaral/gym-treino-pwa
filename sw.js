@@ -1,4 +1,4 @@
-const CACHE = "treino-pwa-v73";
+const CACHE = "treino-pwa-v74";
 const ASSETS = [
   "./",
   "./index.html",
